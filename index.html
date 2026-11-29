@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Cabin bookings</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#chart-heading">Skip to the booking chart</a>
+
+  <header class="site-header">
+    <h1>Cabin bookings</h1>
+    <p class="site-note">Saved on this device only</p>
+  </header>
+
+  <div id="notices"></div>
+  <p id="status" class="status" role="status"></p>
+
+  <main>
+    <section class="needs-data" aria-labelledby="chart-heading">
+      <div class="section-head">
+        <h2 id="chart-heading" tabindex="-1">Booking chart</h2>
+        <button type="button" id="new-booking" class="btn btn-primary">New booking</button>
+      </div>
+
+      <div class="chart-controls">
+        <button type="button" id="chart-prev" class="btn">Previous month</button>
+        <p id="chart-month" class="chart-month" aria-live="polite"></p>
+        <button type="button" id="chart-next" class="btn">Next month</button>
+        <button type="button" id="chart-today" class="btn">Go to today</button>
+      </div>
+
+      <ul class="legend" aria-label="How to read the chart">
+        <li><span class="swatch swatch-open" aria-hidden="true"></span>Open: tap to book</li>
+        <li><span class="swatch swatch-booked" aria-hidden="true"></span>Booked</li>
+        <li><span class="swatch swatch-hold" aria-hidden="true"></span>On hold</li>
+        <li><span class="swatch swatch-blocked" aria-hidden="true"></span>Blocked (not for rent)</li>
+        <li><span class="swatch swatch-today" aria-hidden="true"></span>Today</li>
+      </ul>
+
+      <div id="chart-scroll" class="chart-scroll">
+        <div id="chart"></div>
+      </div>
+      <p class="hint chart-hint">A stay starts at midday on check-in day and ends at midday on check-out day. Arrow keys move around the chart. Enter opens a night or a stay.</p>
+    </section>
+
+    <section class="needs-data" aria-labelledby="finder-heading">
+      <h2 id="finder-heading" tabindex="-1">Find open dates</h2>
+      <form id="finder-form" class="inline-form" novalidate>
+        <div class="field">
+          <label for="finder-nights">Number of nights</label>
+          <input id="finder-nights" type="number" inputmode="numeric" min="1" max="365" value="2" aria-describedby="finder-nights-error">
+          <p id="finder-nights-error" class="error"></p>
+        </div>
+        <div class="field">
+          <label for="finder-start">Start looking from</label>
+          <input id="finder-start" type="date" min="2000-01-01" max="2100-12-31" aria-describedby="finder-start-error">
+          <p id="finder-start-error" class="error"></p>
+        </div>
+        <div class="field field-button">
+          <button type="submit" class="btn btn-primary">Find open dates</button>
+        </div>
+      </form>
+      <div id="finder-results" aria-live="polite"></div>
+    </section>
+
+    <section class="needs-data" aria-labelledby="upcoming-heading">
+      <h2 id="upcoming-heading" tabindex="-1">Next 14 days</h2>
+      <p id="upcoming-range" class="hint"></p>
+      <div id="upcoming-list"></div>
+    </section>
+
+    <section class="needs-data" aria-labelledby="rooms-heading">
+      <h2 id="rooms-heading" tabindex="-1">Rooms</h2>
+      <form id="room-form" class="inline-form" novalidate>
+        <div class="field">
+          <label for="room-name">New room name</label>
+          <input id="room-name" type="text" maxlength="60" autocomplete="off" aria-describedby="room-error">
+          <p id="room-error" class="error"></p>
+        </div>
+        <div class="field field-button">
+          <button type="submit" class="btn btn-primary">Add room</button>
+        </div>
+      </form>
+      <p id="rooms-empty" class="empty" hidden>No rooms yet. Type a name above, such as "Cabin 1", then choose Add room.</p>
+      <ul id="rooms-list" class="rooms-list"></ul>
+    </section>
+
+    <section aria-labelledby="backup-heading">
+      <h2 id="backup-heading" tabindex="-1">Backup</h2>
+      <p class="hint">Your bookings live only in this browser. Save a backup file now and then, and before clearing browser data. The file includes guest names and contact details, so keep it private.</p>
+      <div class="button-row">
+        <button type="button" id="export-backup" class="btn">Download backup file</button>
+        <button type="button" id="import-button" class="btn">Restore from backup file</button>
+        <input type="file" id="import-file" accept=".json,application/json" hidden>
+      </div>
+      <div id="backup-message" role="status"></div>
+    </section>
+  </main>
+
+  <dialog id="booking-dialog" aria-labelledby="booking-title">
+    <form id="booking-form" novalidate>
+      <h2 id="booking-title">New booking</h2>
+      <div id="booking-errors" class="form-errors" role="alert" hidden></div>
+
+      <div class="field">
+        <label for="b-room">Room</label>
+        <select id="b-room" aria-describedby="b-room-error"></select>
+        <p id="b-room-error" class="error"></p>
+      </div>
+
+      <fieldset class="field" aria-describedby="b-status-error">
+        <legend>Status</legend>
+        <label class="choice"><input type="radio" name="b-status" value="booked"><span>Booked<span class="hint"> Guest confirmed</span></span></label>
+        <label class="choice"><input type="radio" name="b-status" value="hold"><span>On hold<span class="hint"> Not confirmed yet</span></span></label>
+        <label class="choice"><input type="radio" name="b-status" value="blocked"><span>Blocked<span class="hint"> Not for rent</span></span></label>
+        <p id="b-status-error" class="error"></p>
+      </fieldset>
+
+      <div class="field-pair">
+        <div class="field">
+          <label for="b-checkin">Check-in</label>
+          <input id="b-checkin" type="date" min="2000-01-01" max="2100-12-31" aria-describedby="b-checkin-error b-dates-error">
+          <p id="b-checkin-error" class="error"></p>
+        </div>
+        <div class="field">
+          <label for="b-checkout">Check-out</label>
+          <input id="b-checkout" type="date" min="2000-01-01" max="2100-12-31" aria-describedby="b-checkout-error b-dates-error">
+          <p id="b-checkout-error" class="error"></p>
+        </div>
+      </div>
+      <p id="b-dates-error" class="error"></p>
+      <p id="b-nights" class="hint"></p>
+
+      <div class="field">
+        <label for="b-guest">Guest name <span id="b-guest-hint" class="hint"></span></label>
+        <input id="b-guest" type="text" maxlength="100" autocomplete="off" aria-describedby="b-guest-error">
+        <p id="b-guest-error" class="error"></p>
+      </div>
+
+      <div class="field">
+        <label for="b-contact">Contact, optional <span class="hint">Phone or email</span></label>
+        <input id="b-contact" type="text" maxlength="100" autocomplete="off" aria-describedby="b-contact-error">
+        <p id="b-contact-error" class="error"></p>
+      </div>
+
+      <div class="field">
+        <label for="b-note">Note or block reason, optional</label>
+        <textarea id="b-note" rows="3" maxlength="500" aria-describedby="b-note-error"></textarea>
+        <p id="b-note-error" class="error"></p>
+      </div>
+
+      <div class="button-row dialog-actions">
+        <button type="submit" class="btn btn-primary">Save booking</button>
+        <button type="button" id="b-cancel" class="btn">Cancel</button>
+        <button type="button" id="b-delete" class="btn btn-danger-outline" hidden>Delete booking</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-message"></p>
+    <div class="button-row dialog-actions">
+      <button type="button" id="confirm-ok" class="btn"></button>
+      <button type="button" id="confirm-cancel" class="btn" autofocus></button>
+    </div>
+  </dialog>
+
+  <noscript><p class="notice">This page needs JavaScript. Turn it on in your browser settings and reload.</p></noscript>
+
+  <script src="js/dates.js"></script>
+  <script src="js/schema.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/rooms.js"></script>
+  <script src="js/booking-form.js"></script>
+  <script src="js/backup.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/finder.js"></script>
+  <script src="js/upcoming.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
