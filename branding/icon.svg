@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Cabin bookings icon">
+  <rect width="512" height="512" rx="112" fill="#0E6B62"/>
+  <!-- Two rows of stays; in each row one guest leaves and the next arrives mid-day. -->
+  <polygon points="124,140 290,140 262,236 96,236" fill="#F3F5F4"/>
+  <polygon points="326,140 416,140 388,236 298,236" fill="#F2B230"/>
+  <polygon points="124,276 218,276 190,372 96,372" fill="#F2B230"/>
+  <polygon points="254,276 416,276 388,372 226,372" fill="#F3F5F4"/>
+</svg>
